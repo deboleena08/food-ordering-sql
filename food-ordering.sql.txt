@@ -1,0 +1,144 @@
+
+CREATE DATABASE food_ordering;
+USE food_ordering;
+
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    phone VARCHAR(15),
+    email VARCHAR(100) UNIQUE
+);
+
+
+CREATE TABLE menu (
+    item_id INT PRIMARY KEY AUTO_INCREMENT,
+    item_name VARCHAR(100) NOT NULL,
+    price DECIMAL(10,2) NOT NULL
+);
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT,
+    order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    total_amount DECIMAL(10,2),
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+);
+
+CREATE TABLE order_items (
+    order_item_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT,
+    item_id INT,
+    quantity INT,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (item_id) REFERENCES menu(item_id)
+);
+
+INSERT INTO customers (name, phone, email) VALUES
+('Amit Sharma', '9876543210', 'amit.sharma@example.com'),
+('Priya Verma', '9123456789', 'priya.verma@example.com'),
+('Rahul Mehta', '9898989898', 'rahul.mehta@example.com'),
+('Sneha Nair', '9012345678', 'sneha.nair@example.com'),
+('Arjun Singh', '9865321470', 'arjun.singh@example.com');
+
+INSERT INTO menu (item_name, price) VALUES
+('Paneer Butter Masala', 220.00),
+('Chicken Biryani', 250.00),
+('Masala Dosa', 120.00),
+('Butter Naan', 40.00),
+('Chole Bhature', 150.00),
+('Idli Sambar', 80.00),
+('Veg Manchurian', 180.00),
+('Mutton Rogan Josh', 350.00),
+('Gulab Jamun', 60.00),
+('Lassi', 50.00);
+
+INSERT INTO orders (customer_id, total_amount) VALUES
+(1, 310.00),
+(2, 290.00),
+(3, 390.00),
+(4, 120.00),
+(5, 410.00);
+
+INSERT INTO order_items (order_id, item_id, quantity) VALUES
+(1, 1, 1), (1, 4, 2),
+(2, 2, 1), (2, 9, 2),
+(3, 8, 1), (3, 4, 2), (3, 10, 1),
+(4, 3, 1),
+(5, 5, 1), (5, 7, 1), (5, 10, 2);
+
+SELECT o.order_id, c.name, o.order_date, o.total_amount
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id;
+
+SELECT o.order_id, c.name, m.item_name, oi.quantity, m.price, (oi.quantity * m.price) AS subtotal
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN menu m ON oi.item_id = m.item_id;
+
+SELECT c.name, SUM(o.total_amount) AS total_spent
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+GROUP BY c.name
+ORDER BY total_spent DESC;
+
+SELECT m.item_name, COUNT(*) AS times_ordered
+FROM order_items oi
+JOIN menu m ON oi.item_id = m.item_id
+GROUP BY m.item_name
+ORDER BY times_ordered DESC
+LIMIT 1;
+
+SELECT order_id, total_amount
+FROM orders
+WHERE total_amount > 300;
+
+SELECT DATE(order_date) AS order_day, SUM(total_amount) AS daily_revenue
+FROM orders
+GROUP BY order_day
+ORDER BY order_day DESC;
+
+INSERT INTO customers (name, phone, email) VALUES
+('Deepak Choudhary', '9825463771', 'deepak.choudhary@example.com'),
+('Meera Iyer', '9765432109', 'meera.iyer@example.com'),
+('Vikram Rao', '9812456780', 'vikram.rao@example.com'),
+('Neha Kapoor', '9871203456', 'neha.kapoor@example.com'),
+('Ravi Kulkarni', '9988776655', 'ravi.kulkarni@example.com'),
+('Ananya Joshi', '9685741230', 'ananya.joshi@example.com'),
+('Mohit Bansal', '9823456712', 'mohit.bansal@example.com'),
+('Sanjana Desai', '9908765432', 'sanjana.desai@example.com');
+
+
+INSERT INTO orders (customer_id, total_amount) VALUES
+(6, 450.00),   
+(7, 280.00),   
+(8, 375.00),   
+(9, 200.00),   
+(10, 560.00),  
+(11, 150.00),  
+(12, 295.00),  
+(13, 430.00); 
+
+INSERT INTO order_items (order_id, item_id, quantity) VALUES
+(6, 2, 1),  
+(6, 6, 1),  
+(6, 9, 2);
+
+INSERT INTO order_items (order_id, item_id, quantity) VALUES
+(8, 2, 2),
+(8, 4, 1), 
+(8, 5, 1);
+
+
+INSERT INTO order_items (order_id, item_id, quantity) VALUES
+(7, 1, 1), 
+(7, 5, 1);
+
+SELECT DISTINCT customer_id FROM orders;
+SELECT customer_id, name FROM customers;
+
+SELECT customer_id, name, phone, email
+FROM customers
+WHERE customer_id NOT IN (
+    SELECT DISTINCT customer_id FROM orders
+);
